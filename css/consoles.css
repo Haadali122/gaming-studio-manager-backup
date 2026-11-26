@@ -1,0 +1,206 @@
+/* Consoles CSS */
+
+.consoles-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 480px) {
+  .consoles-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .consoles-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1200px) {
+  .consoles-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* --- Console Card --- */
+.console-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: var(--transition);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.console-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.console-card-top {
+  height: 6px;
+  background: linear-gradient(90deg, var(--accent), var(--pink));
+}
+.console-card.available .console-card-top { background: linear-gradient(90deg, var(--green), #81c784); }
+.console-card.occupied  .console-card-top { background: linear-gradient(90deg, var(--red), #ef9a9a); }
+.console-card.expired   { border-color: #ff5252; box-shadow: 0 0 18px rgba(244,67,54,0.28); }
+.console-card.expired   .console-card-top { background: linear-gradient(90deg, #b71c1c, #ff5252); }
+.console-card.reserved  .console-card-top { background: linear-gradient(90deg, var(--orange), var(--yellow)); }
+.console-card.maintenance .console-card-top { background: var(--divider); }
+
+.console-card-body {
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.console-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.console-emoji {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.console-info { flex: 1; min-width: 0; }
+
+.console-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.console-type {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.console-actions {
+  display: flex;
+  gap: 4px;
+}
+
+/* Timer Display */
+.console-timer {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  text-align: center;
+  border: 1px solid var(--divider);
+}
+
+.timer-display {
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  color: var(--text-primary);
+  line-height: 1;
+  font-family: 'Courier New', monospace;
+}
+
+.timer-display.running { color: var(--red); animation: timerPulse 2s ease infinite; }
+.timer-display.warning { color: var(--orange); }
+.timer-display.expired { color: var(--red); animation: timerBlink 0.5s step-end infinite; }
+
+@keyframes timerPulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.7; }
+}
+@keyframes timerBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+.timer-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+}
+
+/* Console Meta */
+.console-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.console-rate {
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* Console Footer */
+.console-card-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  gap: 8px;
+}
+
+.console-card-footer .btn {
+  flex: 1;
+  font-size: 0.78rem;
+  padding: 8px 10px;
+}
+
+/* --- Console Form --- */
+.console-type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (min-width: 400px) {
+  .console-type-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.console-type-option {
+  background: var(--bg-input);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: var(--transition);
+  user-select: none;
+}
+.console-type-option:hover { border-color: var(--border-hover); }
+.console-type-option.selected {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+.console-type-option .type-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+.console-type-option .type-name { font-size: 0.72rem; color: var(--text-secondary); font-weight: 600; }
+
+/* --- Booking bar on occupied cards --- */
+.booking-info-bar {
+  background: rgba(244,67,54,0.1);
+  border: 1px solid rgba(244,67,54,0.2);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.booking-info-bar strong { color: var(--text-primary); }
+
+/* Earning info on card */
+.console-earning-preview {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+}
+.console-earning-preview .amount { color: var(--green); font-weight: 700; }

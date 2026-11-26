@@ -1,0 +1,36 @@
+/* Customers CSS */
+.customer-list { display: flex; flex-direction: column; gap: 10px; }
+
+.customer-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: var(--transition);
+}
+.customer-card:hover { border-color: var(--border-hover); }
+
+.customer-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  color: white;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.customer-info { flex: 1; min-width: 0; }
+.customer-name  { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.customer-phone { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
+.customer-stats { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+.customer-actions { display: flex; gap: 4px; }
