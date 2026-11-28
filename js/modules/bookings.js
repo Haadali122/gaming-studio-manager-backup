@@ -77,6 +77,8 @@ const Bookings = (() => {
     const isExpired = Boolean(b.isExpired || (b.endTime && now >= b.endTime));
     const rate      = console_ ? console_.ratePerHour : (b.ratePerHour || 0);
     const charges   = Utils.computeSessionCharges(b, now, rate);
+    const snackSubtotal = (b.snacks || []).reduce((sum, item) => sum + Number(item.lineTotal || 0), 0);
+    const currentTotal = charges.totalAmount + snackSubtotal;
 
     let timerSection = '';
     if (b.endTime) {
@@ -142,9 +144,10 @@ const Bookings = (() => {
         </div>
         ${timerSection}
         <div class="booking-card-footer">
-          <div class="booking-amount" data-amount-id="${b.id}">${currSym} ${charges.totalAmount.toLocaleString('en-US',{maximumFractionDigits:0})}</div>
+          <div><div class="booking-amount" data-amount-id="${b.id}">${currSym} ${currentTotal.toLocaleString('en-US',{maximumFractionDigits:0})}</div><div class="text-muted fs-xs">Snacks: ${currSym} ${snackSubtotal.toLocaleString('en-US',{maximumFractionDigits:0})}</div></div>
           <div class="booking-actions">
             ${ackButton}
+            <button class="btn btn-secondary btn-sm" data-action="snack" data-booking-id="${b.id}">+ Snack</button>
             <button class="btn btn-secondary btn-sm" data-action="extend" data-booking-id="${b.id}">+Time</button>
             <button class="btn btn-danger btn-sm" data-action="end" data-booking-id="${b.id}" data-console-id="${b.consoleId}">End Session</button>
           </div>
@@ -199,7 +202,8 @@ const Bookings = (() => {
         // Live bill + overtime charge
         const earnedEl = page.querySelector(`[data-earned="${b.id}"]`);
         const amountEl = page.querySelector(`[data-amount-id="${b.id}"]`);
-        const totalFmt = `${currSym} ${charges.totalAmount.toLocaleString('en-US',{maximumFractionDigits:0})}`;
+        const liveSnackSubtotal = (b.snacks || []).reduce((sum, item) => sum + Number(item.lineTotal || 0), 0);
+        const totalFmt = `${currSym} ${(charges.totalAmount + liveSnackSubtotal).toLocaleString('en-US',{maximumFractionDigits:0})}`;
         if (earnedEl) {
           if (charges.isExpired) {
             earnedEl.className = 'booking-info-value text-red';
@@ -230,6 +234,8 @@ const Bookings = (() => {
 
       if (action === 'end') {
         await endSession(bookingId, consoleId);
+      } else if (action === 'snack') {
+        await Snacks.openAddToBooking(bookingId);
       } else if (action === 'extend') {
         await extendBooking(bookingId);
       } else if (action === 'ack' && typeof AlarmManager !== 'undefined') {
@@ -491,6 +497,9 @@ const Bookings = (() => {
     const rate    = console_?.ratePerHour ?? booking.ratePerHour ?? 0;
     const now     = Date.now();
     const charges = Utils.computeSessionCharges(booking, now, rate);
+    const snacks = booking.snacks || [];
+    const snackSubtotal = snacks.reduce((sum, item) => sum + Number(item.lineTotal || 0), 0);
+    const finalTotal = charges.totalAmount + snackSubtotal;
 
     const fmtAmt = n => `${currSym} ${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
     const msgLines = [
@@ -502,7 +511,12 @@ const Bookings = (() => {
       msgLines.push(`Booked Charge: ${fmtAmt(charges.bookedAmount)}`);
       msgLines.push(`Overtime: +${Utils.formatTimeHHMMSS(charges.overtimeMs)} (+${fmtAmt(charges.overtimeAmount)})`);
     }
-    msgLines.push(`Total Bill: ${fmtAmt(charges.totalAmount)}`);
+    msgLines.push(`Gaming: ${fmtAmt(charges.totalAmount)}`);
+    if (snackSubtotal > 0) {
+      msgLines.push(`Snacks: ${fmtAmt(snackSubtotal)}`);
+      snacks.forEach(item => msgLines.push(`  ${item.name} × ${item.quantity} = ${fmtAmt(item.lineTotal)}`));
+    }
+    msgLines.push(`Total Bill: ${fmtAmt(finalTotal)}`);
 
     const confirmed = await Utils.confirm(msgLines.join('\n'), 'End Session & Bill');
     if (!confirmed) return;
@@ -514,7 +528,7 @@ const Bookings = (() => {
       endTime: now,
       overtimeMs: charges.overtimeMs,
       overtimeAmount: charges.overtimeAmount,
-      finalAmount: charges.totalAmount,
+      finalAmount: finalTotal,
       isExpired: false,
       alarmAcknowledged: true,
       updatedAt: now
@@ -535,7 +549,10 @@ const Bookings = (() => {
       durationMs: charges.totalMs,
       overtimeMs: charges.overtimeMs,
       overtimeAmount: charges.overtimeAmount,
-      amount: charges.totalAmount,
+      gamingAmount: charges.totalAmount,
+      snackSubtotal,
+      snacks: snacks.map(item => ({...item})),
+      amount: finalTotal,
       ratePerHour: rate,
       paidAt: now,
       invoiceNo: Utils.invoiceNumber(),
@@ -545,7 +562,7 @@ const Bookings = (() => {
     await DB.logActivity(
       'payment',
       `Session ended: ${booking.customerName || 'Walk-in'}${console_ ? ' · ' + console_.name : ''}`,
-      `${fmtAmt(charges.totalAmount)}${charges.overtimeMs > 0 ? ' (incl. overtime)' : ''}`
+      `${fmtAmt(finalTotal)}${snackSubtotal > 0 ? ' (incl. snacks)' : ''}${charges.overtimeMs > 0 ? ' (incl. overtime)' : ''}`
     );
 
     if (typeof AlarmManager !== 'undefined') {
@@ -555,7 +572,7 @@ const Bookings = (() => {
     const allBookings = await DB.getAll('bookings');
     Dashboard.refreshBookingBadge(allBookings.filter(b => b.status === 'active').length);
 
-    Utils.toast(`Session ended! Bill: ${fmtAmt(charges.totalAmount)}`, 'success', 5000);
+    Utils.toast(`Session ended! Bill: ${fmtAmt(finalTotal)}`, 'success', 5000);
     if (typeof onDone === 'function') await onDone();
     else await render();
   }

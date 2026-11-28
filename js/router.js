@@ -4,7 +4,7 @@
 const Router = (() => {
   let currentPage = 'dashboard';
 
-  const pages = ['dashboard', 'consoles', 'bookings', 'customers', 'pricing', 'billing', 'history', 'settings', 'backup'];
+  const pages = ['dashboard', 'consoles', 'bookings', 'customers', 'pricing', 'billing', 'history', 'settings', 'backup', 'snacks'];
 
   const moduleMap = {
     dashboard: () => Dashboard.render(),
@@ -15,7 +15,8 @@ const Router = (() => {
     billing:   () => Billing.render(),
     history:   () => History.render(),
     settings:  () => Settings.render(),
-    backup:    () => Backup.render()
+    backup:    () => Backup.render(),
+    snacks:    () => Snacks.render()
   };
 
   function navigate(page, pushState = true) {

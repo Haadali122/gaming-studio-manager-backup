@@ -4,7 +4,7 @@
  */
 const DB = (() => {
   const DB_NAME    = 'GamingStudioDB';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   let   db         = null;
 
   const STORES = {
@@ -13,7 +13,8 @@ const DB = (() => {
     customers: { keyPath: 'id', autoIncrement: true },
     invoices:  { keyPath: 'id', autoIncrement: true },
     activity:  { keyPath: 'id', autoIncrement: true },
-    settings:  { keyPath: 'key' }
+    settings:  { keyPath: 'key' },
+    snacks:    { keyPath: 'id', autoIncrement: true }
   };
 
   /* ---- Open / Init ---- */

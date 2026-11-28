@@ -1,5 +1,5 @@
 // Gaming Studio Manager - Service Worker (GitHub Pages & Offline-First Ready)
-const CACHE_NAME = 'gsm-app-shell-v3';
+const CACHE_NAME = 'gsm-app-shell-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const ASSETS = [
   './js/modules/customers.js',
   './js/modules/pricing.js',
   './js/modules/billing.js',
+  './js/modules/snacks.js',
   './js/modules/history.js',
   './js/modules/settings.js',
   './js/modules/backup.js',

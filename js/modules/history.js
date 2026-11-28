@@ -109,6 +109,7 @@ const History = (() => {
             <span class="booking-info-value">${Utils.formatTimeOfDay(b.endTime)}</span>
           </div>
         </div>
+        ${(b.snacks || []).length ? `<div class="booking-card-body"><div style="font-weight:700;margin-bottom:6px">Snacks</div>${b.snacks.map(item => `<div class="invoice-row"><span class="label">${Utils.escapeHtml(item.name)} × ${Number(item.quantity || 0)}</span><span class="value">${currSym} ${Number(item.lineTotal || 0).toLocaleString('en-US',{maximumFractionDigits:0})}</span></div>`).join('')}<div class="invoice-row"><span class="label">Snack subtotal</span><span class="value">${currSym} ${Number(b.snacks.reduce((sum,item)=>sum+Number(item.lineTotal||0),0)).toLocaleString('en-US',{maximumFractionDigits:0})}</span></div></div>` : ''}
         <div class="booking-card-footer">
           <div class="booking-amount">${currSym} ${amt.toLocaleString('en-US',{maximumFractionDigits:0})}</div>
         </div>

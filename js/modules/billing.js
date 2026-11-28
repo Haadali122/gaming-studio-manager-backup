@@ -139,6 +139,11 @@ const Billing = (() => {
             <span class="label">Rate</span>
             <span class="value">${currSym} ${Number(inv.ratePerHour||0).toLocaleString()}/hr</span>
           </div>
+          <div class="invoice-row">
+            <span class="label">Gaming charges</span>
+            <span class="value">${currSym} ${Number(inv.gamingAmount ?? ((inv.amount || 0) - (inv.snackSubtotal || 0))).toLocaleString('en-US',{maximumFractionDigits:0})}</span>
+          </div>
+          ${(inv.snacks || []).length ? `<div style="margin:10px 0 4px;font-weight:700;font-size:0.82rem">Snacks</div>${inv.snacks.map(item => `<div class="invoice-row"><span class="label">${Utils.escapeHtml(item.name)} × ${Number(item.quantity || 0)}</span><span class="value">${currSym} ${Number(item.lineTotal || 0).toLocaleString('en-US',{maximumFractionDigits:0})}</span></div>`).join('')}<div class="invoice-row"><span class="label">Snack subtotal</span><span class="value">${currSym} ${Number(inv.snackSubtotal || 0).toLocaleString('en-US',{maximumFractionDigits:0})}</span></div>` : ''}
           <div class="invoice-row total">
             <span class="label">Total Paid</span>
             <span class="value">${currSym} ${Number(inv.amount||0).toLocaleString('en-US',{maximumFractionDigits:0})}</span>
@@ -195,7 +200,7 @@ const Billing = (() => {
 
   function exportCSV(invoices, currSym) {
     if (!invoices.length) { Utils.toast('No invoices to export', 'info'); return; }
-    const header = ['Invoice No', 'Customer', 'Console', 'Date', 'Start', 'End', 'Duration (min)', `Amount (${currSym})`];
+    const header = ['Invoice No', 'Customer', 'Console', 'Date', 'Start', 'End', 'Duration (min)', 'Gaming Amount', 'Snack Subtotal', 'Snack Items', `Total (${currSym})`];
     const rows = invoices.map(inv => [
       inv.invoiceNo || inv.id,
       inv.customerName || 'Walk-in',
@@ -204,6 +209,9 @@ const Billing = (() => {
       Utils.formatTimeOfDay(inv.startTime),
       Utils.formatTimeOfDay(inv.endTime),
       inv.durationMs ? Math.round(inv.durationMs / 60000) : '',
+      (inv.gamingAmount ?? ((inv.amount || 0) - (inv.snackSubtotal || 0))).toFixed(2),
+      (inv.snackSubtotal || 0).toFixed(2),
+      (inv.snacks || []).map(x => `${x.name} x${x.quantity}`).join('; '),
       (inv.amount || 0).toFixed(2)
     ]);
 
